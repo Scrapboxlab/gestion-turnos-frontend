@@ -47,23 +47,27 @@ export default function CalendarPage() {
     setModal('create');
   };
 
-  const handleCreate = (e) => {
+  const handleCreate = async (e) => {
     e.preventDefault();
     const svc = services.find(s => s.id === +form.serviceId);
     const stf = staff.find(s => s.id === +form.staffId);
-    addAppointment({
-      ...form,
-      serviceId: +form.serviceId,
-      staffId: +form.staffId,
-      serviceName: svc?.name || '',
-      staffName: stf?.name || '',
-      price: svc?.price || 0,
-      color: svc?.color || '#14B8A6',
-    });
-    setModal(null);
+    try {
+      await addAppointment({
+        ...form,
+        serviceId: +form.serviceId,
+        staffId: +form.staffId,
+        serviceName: svc?.name || '',
+        staffName: stf?.name || '',
+        price: svc?.price || 0,
+        color: svc?.color || '#14B8A6',
+      });
+      setModal(null);
+    } catch { /* error handled in AppContext */ }
   };
 
-  const handleDelete = (id) => { deleteAppointment(id); setModal(null); };
+  const handleDelete = async (id) => {
+    try { await deleteAppointment(id); setModal(null); } catch { /* handled */ }
+  };
 
   return (
     <div className="space-y-4">
@@ -296,7 +300,10 @@ export default function CalendarPage() {
               <div className="flex-1" />
               <select
                 value={selected.status}
-                onChange={e => { updateAppointment(selected.id, { status: e.target.value }); setSelected({ ...selected, status: e.target.value }); }}
+                onChange={async e => {
+                  const newStatus = e.target.value;
+                  try { await updateAppointment(selected.id, { status: newStatus }); setSelected({ ...selected, status: newStatus }); } catch { /* handled */ }
+                }}
                 className="input-base w-auto"
               >
                 {statusOptions.map(s => <option key={s} value={s}>{statusLabels[s]}</option>)}
